@@ -1,0 +1,103 @@
+{
+  "name": "Pratik Joshi",
+  "nickname": "Purush",
+  "role": "Computer Science & Engineering Student · Security Researcher",
+  "location": "Toledo, Ohio",
+  "tagline": "I build secure, practical software and dig into how web applications break so I can help make them safer.",
+  "about": [
+    "I'm a Computer Science and Engineering student at the University of Toledo, graduating in December 2027.",
+    "My research focuses on using machine learning and large language models to detect vulnerabilities in web applications. Alongside that, I work as a Student IT Assistant, keeping campus systems and people running smoothly.",
+    "Outside of code, I'm into gaming, cooking and fitness, and I serve as Vice President and Event Manager of the Nepali Student Organization."
+  ],
+  "interests": ["Web Application Security", "Machine Learning & LLMs", "Intrusion Detection", "Full-Stack Development", "IT Infrastructure"],
+  "skills": ["Python", "JavaScript", "HTML & CSS", "Java", "SQL", "Machine Learning", "Git & GitHub", "Linux", "Networking", "Technical Support"],
+  "languages": ["English", "Nepali", "Hindi / Urdu"],
+
+  "experience": [
+    {
+      "title": "Undergraduate Research Intern",
+      "org": "University of Toledo · Advisor: Dr. Weiqing Sun",
+      "period": "Summer 2026",
+      "points": [
+        "Researched ML- and LLM-based approaches to detecting vulnerabilities in web applications.",
+        "Studied intrusion detection systems, software-defined networking, DDoS detection and deep learning methods.",
+        "Evaluated API security risks as part of the research project."
+      ]
+    },
+    {
+      "title": "Student IT Assistant",
+      "org": "University of Toledo",
+      "period": "Fall 2026 – Present",
+      "points": [
+        "Provide technical support to students, faculty and staff.",
+        "Troubleshoot hardware, software and account issues.",
+        "Help maintain campus IT systems and documentation."
+      ]
+    },
+    {
+      "title": "IT Support",
+      "org": "EDIT: Company name",
+      "period": "EDIT: Dates",
+      "points": [
+        "Resolved user hardware and software issues.",
+        "Set up and maintained devices and accounts."
+      ]
+    }
+  ],
+
+  "leadership": [
+    {
+      "title": "Vice President & Event Manager",
+      "org": "Nepali Student Organization, University of Toledo",
+      "period": "2026 – Present"
+    }
+  ],
+
+  "projects": [
+    {
+      "name": "DriveSafe",
+      "description": "EDIT: One or two sentences on what DriveSafe does and the problem it solves.",
+      "tech": ["EDIT"],
+      "github": "",
+      "demo": ""
+    },
+    {
+      "name": "BudgetBuddy",
+      "description": "EDIT: One or two sentences on what BudgetBuddy does and the problem it solves.",
+      "tech": ["EDIT"],
+      "github": "",
+      "demo": ""
+    },
+    {
+      "name": "API Security Research",
+      "description": "Research into detecting and preventing API and web-application vulnerabilities using machine learning and LLMs.",
+      "tech": ["Python", "Machine Learning", "LLMs"],
+      "github": "",
+      "demo": ""
+    },
+    {
+      "name": "CollabQuest.AI",
+      "description": "A student–professor collaboration platform built as a software engineering team project. I built the Student Profile module.",
+      "tech": ["EDIT"],
+      "github": "",
+      "demo": ""
+    }
+  ],
+
+  "gallery": [
+    { "src": "assets/photos/photo1.jpg", "alt": "Pratik Joshi" },
+    { "src": "assets/photos/photo2.jpg", "alt": "Pratik Joshi" },
+    { "src": "assets/photos/photo3.jpg", "alt": "Pratik Joshi" },
+    { "src": "assets/photos/photo4.jpg", "alt": "Pratik Joshi" },
+    { "src": "assets/photos/photo5.jpg", "alt": "Pratik Joshi" }
+  ],
+
+  "resume": "assets/resume.pdf",
+
+  "contact": {
+    "email": "EDIT@gmail.com",
+    "phone": "EDIT",
+    "linkedin": "https://www.linkedin.com/in/EDIT",
+    "github": "https://github.com/jpratik8"
+  }
+}

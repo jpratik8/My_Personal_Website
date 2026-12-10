@@ -1,0 +1,148 @@
+// Loads content from data/portfolio.json and wires up navigation + contact form.
+// To update the site's text, edit data/portfolio.json — no HTML changes needed.
+
+const $ = (sel) => document.querySelector(sel);
+
+const esc = (str = "") =>
+  String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const chips = (items = []) => items.map((i) => `<li>${esc(i)}</li>`).join("");
+
+let contactEmail = "";
+
+async function loadPortfolio() {
+  try {
+    const res = await fetch("data/portfolio.json");
+    if (!res.ok) throw new Error(res.status);
+    render(await res.json());
+  } catch (err) {
+    console.error("Could not load portfolio.json. If you opened index.html directly, run a local server instead.", err);
+  }
+}
+
+function render(d) {
+  document.querySelectorAll("[data-field]").forEach((el) => {
+    const v = d[el.dataset.field];
+    if (v) el.textContent = v;
+  });
+
+  $("#languages").textContent = (d.languages || []).join(" · ");
+  $("#about").innerHTML = (d.about || []).map((p) => `<p>${esc(p)}</p>`).join("");
+  $("#interests").innerHTML = chips(d.interests);
+  $("#skills").innerHTML = chips(d.skills);
+
+  $("#experience-list").innerHTML = (d.experience || []).map((e) => `
+    <li class="reveal">
+      <span class="period">${esc(e.period)}</span>
+      <h3>${esc(e.title)}</h3>
+      <p class="org">${esc(e.org)}</p>
+      ${e.points ? `<ul>${e.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
+    </li>`).join("");
+
+  $("#leadership-list").innerHTML = (d.leadership || []).map((e) => `
+    <li class="reveal">
+      <span class="period">${esc(e.period)}</span>
+      <h3>${esc(e.title)}</h3>
+      <p class="org">${esc(e.org)}</p>
+    </li>`).join("");
+
+  $("#project-list").innerHTML = (d.projects || []).map((p) => `
+    <article class="project reveal">
+      <h3>${esc(p.name)}</h3>
+      <p>${esc(p.description)}</p>
+      <ul class="chips">${chips(p.tech)}</ul>
+      <div class="project-links">
+        ${p.github ? `<a href="${esc(p.github)}" target="_blank" rel="noopener">GitHub →</a>` : ""}
+        ${p.demo ? `<a href="${esc(p.demo)}" target="_blank" rel="noopener">Live demo →</a>` : ""}
+      </div>
+    </article>`).join("");
+
+  // Photos: a box shows "Photo coming soon" until its image file exists.
+  $("#gallery-list").innerHTML = (d.gallery || []).map((g, i) => `
+    <figure class="photo reveal ${i === 0 ? "photo-featured" : ""}">
+      <img src="${esc(g.src)}" alt="${esc(g.alt)}" loading="lazy"
+           onerror="this.parentElement.classList.add('empty'); this.remove();">
+      <span class="photo-placeholder mono">Photo coming soon</span>
+    </figure>`).join("");
+
+  $("#resume-view").href = d.resume;
+  $("#resume-download").href = d.resume;
+
+  const c = d.contact || {};
+  contactEmail = c.email;
+  $("#c-email").href = `mailto:${c.email}`;
+  $("#c-email").textContent = c.email;
+  $("#c-phone").href = `tel:${(c.phone || "").replace(/[^\d+]/g, "")}`;
+  $("#c-phone").textContent = c.phone;
+  $("#c-linkedin").href = c.linkedin;
+  $("#c-github").href = c.github;
+
+  observeReveals();
+}
+
+// Highlight the nav link for the section on screen, and fade items in on scroll.
+function observeReveals() {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add("visible"); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+}
+
+const navLinks = document.querySelectorAll(".nav-links a");
+const sectionObserver = new IntersectionObserver((entries) => {
+  entries.forEach((e) => {
+    if (e.isIntersecting) {
+      navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${e.target.id}`));
+    }
+  });
+}, { rootMargin: "-45% 0px -50% 0px" });
+document.querySelectorAll("main section").forEach((s) => sectionObserver.observe(s));
+
+// Mobile menu
+const toggle = $(".nav-toggle");
+const menu = $(".nav-links");
+toggle.addEventListener("click", () => {
+  const open = menu.classList.toggle("open");
+  toggle.setAttribute("aria-expanded", open);
+});
+navLinks.forEach((a) => a.addEventListener("click", () => {
+  menu.classList.remove("open");
+  toggle.setAttribute("aria-expanded", "false");
+}));
+
+// Contact form: validates, then opens the visitor's email app with the message filled in.
+// (A static site can't send email by itself. To receive messages without the visitor's
+//  email app, swap this for a form service like Formspree — see README.)
+$("#contact-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const status = form.querySelector(".form-status");
+  const fields = ["name", "email", "message"].map((n) => form.elements[n]);
+  let ok = true;
+
+  fields.forEach((f) => {
+    const valid = f.value.trim() !== "" && (f.type !== "email" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.value.trim()));
+    f.classList.toggle("invalid", !valid);
+    if (!valid) ok = false;
+  });
+
+  if (!ok) {
+    status.textContent = "Please fill in every field with a valid email.";
+    status.className = "form-status error";
+    return;
+  }
+
+  const [name, email, message] = fields.map((f) => f.value.trim());
+  const subject = encodeURIComponent(`Portfolio message from ${name}`);
+  const body = encodeURIComponent(`${message}\n\n— ${name} (${email})`);
+  window.location.href = `mailto:${contactEmail}?subject=${subject}&body=${body}`;
+
+  status.textContent = "Opening your email app to send the message…";
+  status.className = "form-status success";
+  form.reset();
+});
+
+$("#year").textContent = new Date().getFullYear();
+loadPortfolio();

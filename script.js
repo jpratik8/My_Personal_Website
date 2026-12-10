@@ -57,13 +57,18 @@ function render(d) {
       </div>
     </article>`).join("");
 
-  // Photos: a box shows "Photo coming soon" until its image file exists.
-  $("#gallery-list").innerHTML = (d.gallery || []).map((g, i) => `
-    <figure class="photo reveal ${i === 0 ? "photo-featured" : ""}">
-      <img src="${esc(g.src)}" alt="${esc(g.alt)}" loading="lazy"
-           onerror="this.parentElement.classList.add('empty'); this.remove();">
-      <span class="photo-placeholder mono">Photo coming soon</span>
-    </figure>`).join("");
+  // Photos placed beside sections. A frame shows "Photo coming soon" until its file exists.
+  document.querySelectorAll("[data-photo]").forEach((fig) => {
+    const p = (d.photos || {})[fig.dataset.photo];
+    fig.innerHTML = `<span class="pic-placeholder mono">Photo coming soon</span>`;
+    if (!p) return fig.classList.add("empty");
+    const img = new Image();
+    img.alt = p.alt || "";
+    img.loading = fig.dataset.photo === "hero" ? "eager" : "lazy";
+    img.onerror = () => { fig.classList.add("empty"); img.remove(); };
+    img.src = p.src;
+    fig.prepend(img);
+  });
 
   $("#resume-view").href = d.resume;
   $("#resume-download").href = d.resume;
@@ -87,7 +92,28 @@ function observeReveals() {
       if (e.isIntersecting) { e.target.classList.add("visible"); io.unobserve(e.target); }
     });
   }, { threshold: 0.15 });
-  document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+  document.querySelectorAll(".reveal, .pic").forEach((el) => io.observe(el));
+}
+
+// Gentle parallax: each photo drifts slightly slower than the page as you scroll.
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!reduceMotion) {
+  let ticking = false;
+  const drift = () => {
+    const vh = window.innerHeight;
+    document.querySelectorAll(".pic.visible").forEach((fig) => {
+      const img = fig.querySelector("img");
+      if (!img) return;
+      const r = fig.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh) return;
+      const progress = (r.top + r.height / 2 - vh / 2) / vh; // -1 … 1
+      img.style.transform = `translateY(${progress * -30}px) scale(1.12)`;
+    });
+    ticking = false;
+  };
+  window.addEventListener("scroll", () => {
+    if (!ticking) { requestAnimationFrame(drift); ticking = true; }
+  }, { passive: true });
 }
 
 const navLinks = document.querySelectorAll(".nav-links a");

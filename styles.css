@@ -1,4 +1,6 @@
 :root {
+  /* Apple devices use their own built-in San Francisco font; everyone else gets Inter, its closest free match. */
+  --font: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif;
   --bg: #05070d;
   --surface: #161b22;
   --border: #2f3a47;
@@ -14,15 +16,17 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { overflow-anchor: none; }
 body {
-  font-family: "Inter", system-ui, sans-serif;
-  background: var(--bg); color: var(--text); line-height: 1.65;
+  font-family: var(--font);
+  background: var(--bg); color: var(--text); font-size: 17px; line-height: 1.5; letter-spacing: -.016em;
+  font-optical-sizing: auto; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
 }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-h1, h2, h3, h4 { font-family: "Space Grotesk", sans-serif; line-height: 1.15; }
-.mono { font-family: "JetBrains Mono", monospace; }
+h1, h2, h3, h4 { font-family: var(--font); font-weight: 600; line-height: 1.1; letter-spacing: -.022em; }
+h1 { letter-spacing: -.03em; }
+.mono { font-weight: 500; letter-spacing: -.01em; }
 .small { font-size: .85rem; color: var(--muted); }
 .muted { color: var(--muted); }
 .center { text-align: center; }
@@ -57,7 +61,7 @@ main, .footer { position: relative; }
   background: rgba(5, 7, 13, .72); backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
 }
-.logo { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.4rem; color: var(--text); }
+.logo { font-family: var(--font); font-weight: 600; font-size: 1.4rem; color: var(--text); }
 .logo span { color: var(--accent); }
 .logo:hover { text-decoration: none; }
 .nav-links { display: flex; gap: 24px; }
@@ -89,7 +93,7 @@ main, .footer { position: relative; }
 .hero-grid { position: relative; min-height: 100vh; min-height: 100svh; padding-top: 100px; padding-bottom: 56px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 64px; align-items: center; max-width: 1300px; }
 .eyebrow { color: var(--accent); font-size: 1.15rem; margin-bottom: 10px; }
 .hero h1 { position: relative; width: fit-content; font-size: clamp(3.1rem, 6.6vw, 6rem); white-space: nowrap; padding-bottom: .16em; }
-.role { margin: 30px 0 28px; font-family: "Space Grotesk", sans-serif; font-weight: 500; font-size: clamp(1.3rem, 2.1vw, 1.8rem); line-height: 1.35; }
+.role { margin: 30px 0 28px; font-family: var(--font); font-weight: 500; font-size: clamp(1.3rem, 2.1vw, 1.8rem); line-height: 1.35; }
 .role span { display: block; }
 .role span + span { color: var(--accent-2); }
 .tagline { color: var(--muted); font-size: clamp(1.08rem, 1.35vw, 1.2rem); line-height: 1.7; max-width: 36em; }
@@ -143,10 +147,10 @@ main, .footer { position: relative; }
 .timeline > li:hover::before { background: var(--accent); box-shadow: 0 0 0 6px rgba(var(--glow), .18); }
 .timeline h4 { font-size: 1.2rem; }
 .timeline .org { color: var(--accent-2); font-weight: 500; }
-.timeline .period { font-family: "JetBrains Mono", monospace; font-size: .8rem; color: var(--muted); }
+.timeline .period { font-size: .8rem; font-weight: 600; letter-spacing: 0; color: var(--muted); }
 .timeline ul { margin: 8px 0 0 18px; color: var(--muted); font-size: .95rem; }
 .sphere { list-style: none; display: flex; flex-wrap: wrap; gap: 10px 20px; justify-content: center; margin-top: 12px; }
-.sphere li { font-family: "Space Grotesk", sans-serif; font-weight: 500; font-size: 1.15rem; white-space: nowrap; }
+.sphere li { font-family: var(--font); font-weight: 500; font-size: 1.15rem; white-space: nowrap; }
 .sphere li:hover { color: var(--accent); }
 .motion .sphere { display: block; position: relative; width: 100%; max-width: 400px; aspect-ratio: 1; margin: 0 auto; }
 .motion .sphere li { position: absolute; left: 50%; top: 50%; }
@@ -216,7 +220,7 @@ main, .footer { position: relative; }
 /* 4 · TRAVEL */
 .flow { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
 .flow img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; border-radius: 24px; border: 1px solid var(--border); }
-.flow figcaption { text-align: center; padding-top: 12px; font-family: "Space Grotesk", sans-serif; font-weight: 500; font-size: 1.15rem; }
+.flow figcaption { text-align: center; padding-top: 12px; font-family: var(--font); font-weight: 500; font-size: 1.15rem; }
 .motion .flow { display: block; position: relative; perspective: 1200px; width: min(100%, 660px, calc((100svh - 400px) * 1.333)); aspect-ratio: 4 / 3; margin: 28px auto 48px; }
 .motion .flow figure { position: absolute; inset: 0; }
 .motion .flow figcaption { opacity: 0; transition: opacity .3s; }
@@ -231,7 +235,7 @@ main, .footer { position: relative; }
 .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
 .contact-links { list-style: none; margin-top: 24px; display: grid; gap: 12px; }
 .contact-links li { display: grid; grid-template-columns: 90px 1fr; gap: 10px; align-items: baseline; }
-.contact-links span { color: var(--muted); font-size: .85rem; }
+.contact-links span { color: var(--muted); font-size: .9rem; }
 .contact-links a { overflow-wrap: anywhere; }
 form { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; display: grid; gap: 16px; }
 label { display: grid; gap: 6px; font-size: .9rem; font-weight: 500; }

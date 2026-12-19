@@ -171,6 +171,14 @@ main, .footer { position: relative; }
 .project { padding: 28px; display: flex; flex-direction: column; gap: 12px; }
 .project h4 { font-size: 1.4rem; }
 .project p { color: var(--muted); }
+.project h4, .project .project-links { position: static; }
+.card-link { color: inherit; }
+.card-link:hover { text-decoration: none; }
+.card-link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }   /* the whole card opens the repo */
+.project-links a { position: relative; z-index: 2; }
+.project .project-links { margin-top: auto; padding-top: 6px; }
+.go { color: var(--accent); transition: translate .25s; }
+.project:hover .go { translate: 5px 0; }
 .project-links { display: flex; gap: 16px; font-weight: 600; font-size: .9rem; }
 .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
 .chips li { font-size: .8rem; padding: 3px 11px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); }

@@ -76,11 +76,11 @@ function render(d) {
   $("#project-list").innerHTML = (d.projects || []).filter((p) => filled(p.description)).map((p) => {
     const tech = (p.tech || []).filter(filled);
     return `<div data-zoom><article class="project card3d">
-      <h4>${esc(p.name)}</h4>
+      <h4>${p.github ? `<a class="card-link" href="${esc(p.github)}" target="_blank" rel="noopener">${esc(p.name)}</a>` : esc(p.name)}</h4>
       ${filled(p.description) ? `<p>${esc(p.description)}</p>` : ""}
       ${tech.length ? `<ul class="chips">${tech.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
       ${p.github || p.demo ? `<div class="project-links">
-        ${p.github ? `<a href="${esc(p.github)}" target="_blank" rel="noopener">GitHub →</a>` : ""}
+        ${p.github ? `<span class="go" aria-hidden="true">View on GitHub →</span>` : ""}
         ${p.demo ? `<a href="${esc(p.demo)}" target="_blank" rel="noopener">Live demo →</a>` : ""}
       </div>` : ""}
     </article></div>`;

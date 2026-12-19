@@ -21,6 +21,23 @@ const ICONS = {
   fitness: '<path d="M22 32h20M16 20v24M22 16v32M42 16v32M48 20v24M10 27v10M54 27v10"/>',
 };
 
+// Small pictures for the interests list. They move on hover (see "INTERESTS" in styles.css).
+const ART = {
+  shield: `<rect class="ln" x="14" y="12" width="92" height="56" rx="6"/><path class="ln" d="M14 24h92"/>
+    <circle class="dim" cx="22" cy="18" r="1.800"/><circle class="dim" cx="28" cy="18" r="1.800"/><circle class="dim" cx="34" cy="18" r="1.800"/>
+    <path class="ln" d="M22 34h18M22 42h12M22 50h16M82 34h16M86 42h12M82 50h16"/>
+    <path class="hot fill a-shield" d="M60 28l15 5v11c0 9-6 15-15 19-9-4-15-10-15-19V33z"/><path class="hot a-check" pathLength="1" d="M53 45l5 5 9-10"/>`,
+  network: `<g class="ln">${[16, 38, 60].map((a) => [12, 30, 48, 66].map((b) => `<path d="M24 ${a}L60 ${b}L96 ${a}"/>`).join("")).join("")}</g>
+    <path class="hot a-flow" pathLength="1" d="M24 38L60 12L96 60"/><path class="hot a-flow late" pathLength="1" d="M24 16L60 48L96 16"/>
+    ${[[24, 16], [24, 38], [24, 60], [60, 12], [60, 30], [60, 48], [60, 66], [96, 16], [96, 38], [96, 60]].map(([x, y]) => `<circle class="node" cx="${x}" cy="${y}" r="4.500"/>`).join("")}`,
+  radar: `<circle class="ln" cx="60" cy="38" r="30"/><circle class="ln" cx="60" cy="38" r="19"/><circle class="ln" cx="60" cy="38" r="8"/><path class="ln" d="M60 8v60M30 38h60"/>
+    <g class="a-sweep"><path class="beam" d="M60 38L60 8A30 30 0 0 1 86 23Z"/><path class="hot" d="M60 38L86 23"/></g>
+    <circle class="alert a-blip" cx="74" cy="50" r="3.500"/><circle class="dim" cx="46" cy="28" r="2.500"/><circle class="dim" cx="50" cy="54" r="2.500"/>`,
+  layers: `<path class="layer a-low" d="M60 42l34 14-34 14-34-14z"/><path class="layer mid" d="M60 24l34 14-34 14-34-14z"/><path class="layer top a-top" d="M60 6l34 14-34 14-34-14z"/>`,
+  servers: `${[10, 30, 50].map((y, i) => `<rect class="ln" x="22" y="${y}" width="76" height="16" rx="4"/><path class="ln" d="M54 ${y + 8}h36"/>
+    <circle class="led a-led l${i}" cx="32" cy="${y + 8}" r="2.800"/><circle class="led blue a-led l${i + 1}" cx="42" cy="${y + 8}" r="2.800"/>`).join("")}`,
+};
+
 let contactEmail = "";
 
 async function loadPortfolio() {
@@ -35,6 +52,7 @@ async function loadPortfolio() {
 
 function render(d) {
   $$("[data-field]").forEach((el) => { if (d[el.dataset.field]) el.textContent = d[el.dataset.field]; });
+  $("#role").innerHTML = (d.role || "").split(" · ").map((r) => `<span>${esc(r)}</span>`).join("");
   $("#languages").textContent = (d.languages || []).join(" · ");
   $("#about-text").innerHTML = (d.about || []).map((p) => `<p data-zoom>${esc(p)}</p>`).join("");
 
@@ -61,7 +79,11 @@ function render(d) {
     </article></div>`;
   }).join("");
 
-  $("#interest-list").innerHTML = (d.interests || []).map((i) => `<li data-zoom><span>${esc(i)}</span></li>`).join("");
+  $("#interest-list").innerHTML = (d.interests || []).map((i) => `
+    <li data-zoom>
+      <svg class="art" viewBox="0 0 120 76" aria-hidden="true">${ART[i.art] || ""}</svg>
+      <div><h3>${esc(i.name)}</h3><p>${esc(i.text)}</p></div>
+    </li>`).join("");
 
   $("#hobby-list").innerHTML = (d.hobbies || []).map((h) => `
     <div data-zoom><article class="hobby card3d">

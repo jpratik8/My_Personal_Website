@@ -3,18 +3,38 @@
   "nickname": "Purush",
   "role": "Computer Science & Engineering Student · Security Researcher",
   "location": "Toledo, Ohio",
-  "tagline": "I build secure, practical software and dig into how web applications break so I can help make them safer.",
+  "tagline": "I build secure, practical software and dig into how web applications break, so I can help make them safer for their users.",
   "about": [
     "I'm a Computer Science and Engineering student at the University of Toledo, graduating in December 2027.",
     "My research focuses on using machine learning and large language models to detect vulnerabilities in web applications. Alongside that, I work as a Student IT Assistant, keeping campus systems and people running smoothly.",
     "I also serve as Vice President and Event Manager of the Nepali Student Organization."
   ],
   "interests": [
-    "Web Application Security",
-    "Machine Learning & LLMs",
-    "Intrusion Detection",
-    "Full-Stack Development",
-    "IT Infrastructure"
+    {
+      "name": "Web Application Security",
+      "text": "Finding the gaps attackers use, and closing them.",
+      "art": "shield"
+    },
+    {
+      "name": "Machine Learning & LLMs",
+      "text": "Teaching software to learn patterns from data.",
+      "art": "network"
+    },
+    {
+      "name": "Intrusion Detection",
+      "text": "Spotting suspicious activity on a network.",
+      "art": "radar"
+    },
+    {
+      "name": "Full-Stack Development",
+      "text": "Building the page, the server and the database behind it.",
+      "art": "layers"
+    },
+    {
+      "name": "IT Infrastructure",
+      "text": "Keeping servers, networks and devices running.",
+      "art": "servers"
+    }
   ],
   "skills": [
     "Python",
@@ -30,8 +50,7 @@
   ],
   "languages": [
     "English",
-    "Nepali",
-    "Hindi / Urdu"
+    "Nepali"
   ],
   "experience": [
     {

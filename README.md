@@ -5,7 +5,11 @@ Personal portfolio of Pratik Joshi: home, experience, projects, resume and conta
 ## Editing content
 All text lives in **`data/portfolio.json`**. Edit it there; there's no need to touch the HTML. Replace every `EDIT` value before sharing the site.
 
-Put your resume at **`assets/resume.pdf`**.
+Values that still start with `EDIT` are hidden on the site.
+
+To show resume buttons, add your PDF as **`assets/resume.pdf`** and set `"resume": "assets/resume.pdf"` in the JSON. Until then the site shows a "Request my resume" button.
+
+After changing `styles.css` or `script.js`, raise the `?v=` number in `index.html` so visitors get the new version at once.
 
 ## Files
 | File | Purpose |

@@ -8,134 +8,151 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <!-- Raise the ?v= number (here and on script.js) after editing, so visitors get the new files at once. -->
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
+  <canvas id="stars" aria-hidden="true"></canvas>
+
   <header class="nav">
-    <a href="#home" class="logo">PJ<span>.</span></a>
+    <a href="#home" class="logo" aria-label="Pratik Joshi, home">PJ<span>.</span></a>
     <button class="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
     <nav class="nav-links">
       <a href="#home">Home</a>
-      <a href="#experience">Experience</a>
+      <a href="#about">About</a>
+      <a href="#work">What I do</a>
       <a href="#projects">Projects</a>
+      <a href="#interests">Interests</a>
+      <a href="#hobbies">Hobbies</a>
+      <a href="#travel">Travel</a>
       <a href="#resume">Resume</a>
       <a href="#contact">Contact</a>
     </nav>
   </header>
 
+  <!-- Each section is a "scene": its stage stays pinned while [data-zoom] items grow from 0 to full size. -->
   <main>
-    <!-- HOME · photo 1 on the right -->
-    <section id="home" class="hero">
-      <div class="container hero-grid">
+    <!-- 1 · INTRODUCTION -->
+    <section id="home" class="scene hero">
+      <div class="stage"><div class="container inner hero-grid">
         <div>
-          <p class="eyebrow mono">Hi, I'm</p>
-          <h1><span data-field="name">Pratik Joshi</span>
+          <p class="eyebrow mono pop">Hi, I'm</p>
+          <h1 class="pop"><span data-field="name">Pratik Joshi</span>
             <svg class="name-stroke" viewBox="0 0 400 18" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 12 C 90 3, 190 4, 262 9 S 366 13, 396 5"/></svg>
           </h1>
-          <p class="role" data-field="role"></p>
-          <p class="tagline" data-field="tagline"></p>
-          <div class="hero-actions">
-            <a href="#projects" class="btn btn-primary">See my work</a>
+          <p class="role pop" data-field="role"></p>
+          <p class="tagline pop" data-field="tagline"></p>
+          <div class="actions pop">
+            <a href="#work" class="btn btn-primary">See what I do</a>
             <a href="#contact" class="btn btn-ghost">Get in touch</a>
           </div>
-          <div class="hero-facts mono small">
+          <div class="hero-facts mono small pop">
             <span>📍 <span data-field="location"></span></span>
             <span>🎓 University of Toledo · Dec 2027</span>
             <span>🗣 <span id="languages"></span></span>
           </div>
         </div>
-        <figure class="pic pic-portrait from-right" data-photo="hero"></figure>
-      </div>
+        <div class="pop pop-photo"><figure class="pic pic-portrait" data-photo="hero"></figure></div>
+      </div></div>
+      <a href="#about" class="scroll-cue mono">Scroll</a>
     </section>
 
-    <!-- ABOUT · photo 2 on the left -->
-    <section id="about-section">
-      <div class="container split">
-        <figure class="pic pic-tall from-left" data-photo="about"></figure>
+    <!-- 2 · ABOUT -->
+    <section id="about" class="scene">
+      <div class="stage"><div class="container inner split">
+        <div data-zoom><figure class="pic pic-arch" data-photo="about"></figure></div>
         <div>
-          <h2 class="section-title">About me</h2>
-          <div id="about"></div>
-          <h3 class="mini-title">Interests</h3>
-          <ul class="chips" id="interests"></ul>
+          <h2 class="section-title" data-zoom>About me</h2>
+          <div id="about-text"></div>
         </div>
-      </div>
+      </div></div>
     </section>
 
-    <!-- SKILLS · sliding strip, pauses on hover -->
-    <section id="skills-strip" class="marquee" aria-label="Skills">
-      <div class="marquee-track" id="skills"></div>
-    </section>
-
-    <!-- EXPERIENCE · photo 3 on the right, stays in view while scrolling -->
-    <section id="experience">
-      <div class="container split split-reverse">
+    <!-- 3 · WHAT I DO -->
+    <section id="work" class="scene">
+      <div class="stage"><div class="container inner split split-reverse">
         <div>
-          <h2 class="section-title">Experience</h2>
+          <h2 class="section-title" data-zoom>What I do</h2>
           <ol class="timeline" id="experience-list"></ol>
-          <h3 class="sub-title">Leadership</h3>
-          <ol class="timeline" id="leadership-list"></ol>
         </div>
-        <div class="sticky-wrap">
-          <figure class="pic pic-tall from-right" data-photo="experience"></figure>
+        <div data-zoom>
+          <h3 class="mini-title center">Skills</h3>
+          <ul class="sphere" id="skills"></ul>
         </div>
-      </div>
+      </div></div>
     </section>
 
-    <!-- PROJECTS -->
-    <section id="projects">
-      <div class="container">
-        <h2 class="section-title">Projects</h2>
+    <!-- 4 · PROJECTS -->
+    <section id="projects" class="scene">
+      <div class="stage"><div class="container inner">
+        <h2 class="section-title" data-zoom>Projects</h2>
         <div class="project-grid" id="project-list"></div>
-      </div>
+      </div></div>
     </section>
 
-    <!-- WIDE PHOTO · photo 6, full width -->
-    <div class="banner"><figure class="pic pic-banner" data-photo="banner"></figure></div>
-
-    <!-- RESUME · photo 4 on the left -->
-    <section id="resume">
-      <div class="container split split-center">
-        <figure class="pic pic-wide from-left" data-photo="resume"></figure>
-        <div>
-          <h2 class="section-title">Resume</h2>
-          <p class="muted">Want the full picture? Download my resume for my education, experience and skills on one page.</p>
-          <div class="hero-actions">
-            <a id="resume-view" class="btn btn-primary" target="_blank" rel="noopener">View resume</a>
-            <a id="resume-download" class="btn btn-ghost" download>Download PDF</a>
-          </div>
-        </div>
-      </div>
+    <!-- 5 · INTERESTS -->
+    <section id="interests" class="scene">
+      <div class="stage"><div class="container inner">
+        <h2 class="section-title" data-zoom>What I'm interested in</h2>
+        <ul class="big-list" id="interest-list"></ul>
+      </div></div>
     </section>
 
-    <!-- CONTACT · photo 5 beside the details -->
-    <section id="contact">
-      <div class="container contact-grid">
+    <!-- 6 · HOBBIES -->
+    <section id="hobbies" class="scene">
+      <div class="stage"><div class="container inner">
+        <h2 class="section-title" data-zoom>Hobbies</h2>
+        <p class="lead" data-zoom data-field="hobbiesIntro"></p>
+        <div class="hobby-grid" id="hobby-list"></div>
+      </div></div>
+    </section>
+
+    <!-- 7 · TRAVEL: photos turn past in 3D -->
+    <section id="travel" class="scene">
+      <div class="stage"><div class="container inner">
+        <h2 class="section-title" data-zoom>Travel</h2>
+        <div class="flow" id="travel-list" data-zoom></div>
+      </div></div>
+    </section>
+
+    <!-- 8 · RESUME -->
+    <section id="resume" class="scene">
+      <div class="stage"><div class="container inner resume">
+        <h2 class="section-title" data-zoom>Resume</h2>
+        <p class="lead" data-zoom id="resume-text"></p>
+        <div class="actions" data-zoom id="resume-actions"></div>
+      </div></div>
+    </section>
+
+    <!-- 9 · CONTACT -->
+    <section id="contact" class="scene">
+      <div class="stage"><div class="container inner contact-grid">
         <div>
-          <h2 class="section-title">Contact me</h2>
-          <p>Have an opportunity, a question or just want to say hi? Send me a message.</p>
-          <figure class="pic pic-round from-right" data-photo="contact"></figure>
-          <ul class="contact-links">
+          <h2 class="section-title" data-zoom>Contact me</h2>
+          <p class="muted" data-zoom>Have an opportunity, a question or just want to say hi? Send me a message.</p>
+          <div data-zoom><figure class="pic pic-round" data-photo="contact"></figure></div>
+          <ul class="contact-links" data-zoom>
             <li><span class="mono">Email</span><a id="c-email"></a></li>
             <li><span class="mono">Phone</span><a id="c-phone"></a></li>
             <li><span class="mono">LinkedIn</span><a id="c-linkedin" target="_blank" rel="noopener">Pratik Joshi on LinkedIn</a></li>
             <li><span class="mono">GitHub</span><a id="c-github" target="_blank" rel="noopener">github.com/jpratik8</a></li>
           </ul>
         </div>
-        <form id="contact-form" novalidate>
+        <form id="contact-form" novalidate data-zoom>
           <label>Name<input type="text" name="name" required autocomplete="name"></label>
           <label>Email<input type="email" name="email" required autocomplete="email"></label>
           <label>Message<textarea name="message" rows="5" required></textarea></label>
           <button type="submit" class="btn btn-primary">Send message</button>
           <p class="form-status" role="status"></p>
         </form>
-      </div>
+      </div></div>
     </section>
   </main>
 
-  <footer class="container footer">
+  <footer class="footer">
     <p>© <span id="year"></span> Pratik Joshi · joshipratik.com</p>
   </footer>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>

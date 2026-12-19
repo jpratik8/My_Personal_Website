@@ -1,18 +1,31 @@
-// Loads content from data/portfolio.json and wires up navigation + contact form.
+// Loads content from data/portfolio.json, then runs the scroll, 3D and hover effects.
 // To update the site's text, edit data/portfolio.json — no HTML changes needed.
 
 const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => [...document.querySelectorAll(sel)];
+const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
 
 const esc = (str = "") =>
   String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-const chips = (items = []) => items.map((i) => `<li>${esc(i)}</li>`).join("");
+// Values still starting with "EDIT" in the JSON are treated as empty, so they never show on the site.
+const filled = (v) => (v && !String(v).startsWith("EDIT") ? v : "");
+
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+document.documentElement.classList.toggle("motion", !reduceMotion);
+
+const ICONS = {
+  gaming: '<path d="M20 22h24a14 14 0 0 1 13.600 17.300l-1.600 6.200a6.500 6.500 0 0 1-11.300 2.300L40 42H24l-4.700 5.800A6.500 6.500 0 0 1 8 45.500l-1.600-6.200A14 14 0 0 1 20 22Z"/><path d="M22 28v8M18 32h8M41 29.500v.1M46 34.500v.1"/>',
+  cooking: '<path d="M10 30h38v8a12 12 0 0 1-12 12H22a12 12 0 0 1-12-12v-8ZM48 33h10M22 22c-3-4 3-6 0-10M30 22c-3-4 3-6 0-10M38 22c-3-4 3-6 0-10"/>',
+  fitness: '<path d="M22 32h20M16 20v24M22 16v32M42 16v32M48 20v24M10 27v10M54 27v10"/>',
+};
 
 let contactEmail = "";
 
 async function loadPortfolio() {
   try {
-    const res = await fetch("data/portfolio.json");
+    const res = await fetch("data/portfolio.json", { cache: "no-cache" });
     if (!res.ok) throw new Error(res.status);
     render(await res.json());
   } catch (err) {
@@ -21,61 +34,53 @@ async function loadPortfolio() {
 }
 
 function render(d) {
-  document.querySelectorAll("[data-field]").forEach((el) => {
-    const v = d[el.dataset.field];
-    if (v) el.textContent = v;
-  });
-
+  $$("[data-field]").forEach((el) => { if (d[el.dataset.field]) el.textContent = d[el.dataset.field]; });
   $("#languages").textContent = (d.languages || []).join(" · ");
-  $("#about").innerHTML = (d.about || []).map((p) =>
-    `<p>${esc(p).split(" ").map((w) => `<span class="w">${w}</span>`).join(" ")}</p>`).join("");
-  $("#interests").innerHTML = chips(d.interests);
-  // The list is repeated so the strip can loop without a gap; screen readers only get the first.
-  $("#skills").innerHTML = [0, 1, 2, 3].map((n) =>
-    `<ul${n ? ' aria-hidden="true"' : ""}>${chips(d.skills)}</ul>`).join("");
+  $("#about-text").innerHTML = (d.about || []).map((p) => `<p data-zoom>${esc(p)}</p>`).join("");
 
-  $("#experience-list").innerHTML = (d.experience || []).map((e) => `
-    <li class="reveal">
-      <span class="period">${esc(e.period)}</span>
+  $("#experience-list").innerHTML = [...(d.experience || []), ...(d.leadership || [])].map((e) => `
+    <li data-zoom>
+      ${filled(e.period) ? `<span class="period">${esc(e.period)}</span>` : ""}
       <h3>${esc(e.title)}</h3>
-      <p class="org">${esc(e.org)}</p>
+      ${filled(e.org) ? `<p class="org">${esc(e.org)}</p>` : ""}
       ${e.points ? `<ul>${e.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
     </li>`).join("");
 
-  $("#leadership-list").innerHTML = (d.leadership || []).map((e) => `
-    <li class="reveal">
-      <span class="period">${esc(e.period)}</span>
-      <h3>${esc(e.title)}</h3>
-      <p class="org">${esc(e.org)}</p>
-    </li>`).join("");
+  $("#skills").innerHTML = (d.skills || []).map((s) => `<li>${esc(s)}</li>`).join("");
 
-  $("#project-list").innerHTML = (d.projects || []).map((p) => `
-    <article class="project reveal">
+  $("#project-list").innerHTML = (d.projects || []).map((p) => {
+    const tech = (p.tech || []).filter(filled);
+    return `<div data-zoom><article class="project card3d">
       <h3>${esc(p.name)}</h3>
-      <p>${esc(p.description)}</p>
-      <ul class="chips">${chips(p.tech)}</ul>
-      <div class="project-links">
+      ${filled(p.description) ? `<p>${esc(p.description)}</p>` : ""}
+      ${tech.length ? `<ul class="chips">${tech.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+      ${p.github || p.demo ? `<div class="project-links">
         ${p.github ? `<a href="${esc(p.github)}" target="_blank" rel="noopener">GitHub →</a>` : ""}
         ${p.demo ? `<a href="${esc(p.demo)}" target="_blank" rel="noopener">Live demo →</a>` : ""}
-      </div>
-    </article>`).join("");
+      </div>` : ""}
+    </article></div>`;
+  }).join("");
 
-  // Photos placed beside sections. A frame shows "Photo coming soon" until its file exists.
-  document.querySelectorAll("[data-photo]").forEach((fig) => {
+  $("#interest-list").innerHTML = (d.interests || []).map((i) => `<li data-zoom><span>${esc(i)}</span></li>`).join("");
+
+  $("#hobby-list").innerHTML = (d.hobbies || []).map((h) => `
+    <div data-zoom><article class="hobby card3d">
+      <svg viewBox="0 0 64 64" aria-hidden="true">${ICONS[h.icon] || ""}</svg>
+      <h3>${esc(h.name)}</h3>
+    </article></div>`).join("");
+
+  $("#travel-list").innerHTML = (d.travel || []).map((t) => `
+    <figure><img src="${esc(t.src)}" alt="${esc(t.alt)}"><figcaption>${esc(t.caption)}</figcaption></figure>`).join("");
+
+  $$("[data-photo]").forEach((fig) => {
     const p = (d.photos || {})[fig.dataset.photo];
-    fig.innerHTML = `<span class="pic-placeholder mono">Photo coming soon</span>`;
-    if (!p) return fig.classList.add("empty");
+    if (!p) return;
     const img = new Image();
     img.alt = p.alt || "";
-    img.loading = fig.dataset.photo === "hero" ? "eager" : "lazy";
     if (p.focus) img.style.objectPosition = p.focus;
-    img.onerror = () => { fig.classList.add("empty"); img.remove(); };
     img.src = p.src;
-    fig.prepend(img);
+    fig.append(img);
   });
-
-  $("#resume-view").href = d.resume;
-  $("#resume-download").href = d.resume;
 
   const c = d.contact || {};
   contactEmail = c.email;
@@ -86,85 +91,231 @@ function render(d) {
   $("#c-linkedin").href = c.linkedin;
   $("#c-github").href = c.github;
 
-  observeReveals();
+  // Set "resume" in the JSON to the PDF's path to switch these to view/download buttons.
+  $("#resume-text").textContent = d.resume
+    ? "Want the full picture? My education, experience and skills on one page."
+    : "Want the full picture? Ask me and I'll send you my resume.";
+  $("#resume-actions").innerHTML = d.resume
+    ? `<a class="btn btn-primary" href="${esc(d.resume)}" target="_blank" rel="noopener">View resume</a>
+       <a class="btn btn-ghost" href="${esc(d.resume)}" download>Download PDF</a>`
+    : `<a class="btn btn-primary" href="mailto:${esc(c.email)}?subject=${encodeURIComponent("Resume request")}">Request my resume</a>`;
+
+  setUpScenes();
+  if (!reduceMotion) { spinSphere(); starfield(); }
   addHoverEffects();
-  onScroll();
 }
 
-// Highlight the nav link for the section on screen, and fade items in on scroll.
-function observeReveals() {
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (e.isIntersecting) { e.target.classList.add("visible"); io.unobserve(e.target); }
+/* ---------- SCROLL SCENES ---------- */
+let scenes = [];
+let vh = innerHeight;
+let smoothY = scrollY;
+let looping = false;
+
+function measure() {
+  vh = innerHeight;
+  scenes.forEach((s) => {
+    const first = s.el.id === "home";
+    s.hold = reduceMotion || first ? 0 : vh * (innerWidth < 900 ? 0.6 : 0.85);   // pinned while zooming in
+    s.extra = s.flow && !reduceMotion ? vh * 0.6 * (s.flow.length - 1) : 0;      // pinned while photos turn
+    s.el.style.setProperty("--hold", `${s.hold + s.extra}px`);
+  });
+  scenes.forEach((s) => {
+    s.top = s.el.offsetTop;
+    s.height = s.stage.offsetHeight;
+    s.items.forEach((it) => {
+      let y = 0;
+      for (let n = it.el; n && n !== s.stage; n = n.offsetParent) y += n.offsetTop;
+      it.y = y;
+      it.low = y > vh * 0.85;   // starts below the fold, so it zooms when it is reached instead
     });
-  }, { threshold: 0.15 });
-  document.querySelectorAll(".reveal, .pic").forEach((el) => io.observe(el));
+    const high = s.items.filter((it) => !it.low);
+    high.forEach((it, i) => { it.delay = high.length > 1 ? (i / (high.length - 1)) * 0.5 : 0; });
+  });
+  draw();
 }
 
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+function setUpScenes() {
+  scenes = $$(".scene").map((el) => ({
+    el,
+    stage: el.querySelector(".stage"),
+    inner: el.querySelector(".inner"),
+    items: [...el.querySelectorAll("[data-zoom]")].map((e) => ({ el: e })),
+    flow: el.id === "travel" ? [...el.querySelectorAll(".flow figure")] : null,
+  }));
+  measure();
+  new ResizeObserver(measure).observe($("main"));
+  addEventListener("resize", measure);
+  addEventListener("scroll", kick, { passive: true });
+  if (location.hash) requestAnimationFrame(() => goTo(location.hash, "instant"));
+}
 
-// Scroll effects: photos drift slightly, and the About text lights up word by word.
-let ticking = false;
-function onScroll() {
-  if (reduceMotion || ticking) return;
-  ticking = true;
-  requestAnimationFrame(() => {
-    const vh = window.innerHeight;
-    document.querySelectorAll(".pic.visible img").forEach((img) => {
-      const r = img.parentElement.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > vh) return;
-      const progress = (r.top + r.height / 2 - vh / 2) / vh; // -1 … 1
-      // Never drift further than the photo's 12% zoom hides (6% on each side).
-      const limit = r.height * 0.05;
-      img.style.translate = `0 ${Math.max(-limit, Math.min(limit, progress * -30))}px`;
+function kick() {
+  if (!looping) { looping = true; requestAnimationFrame(tick); }
+}
+
+// Follows the real scroll position with a slight glide, so mouse-wheel steps look smooth.
+function tick() {
+  smoothY += (scrollY - smoothY) * (reduceMotion ? 1 : 0.16);
+  if (Math.abs(scrollY - smoothY) < 0.4) { smoothY = scrollY; looping = false; }
+  draw();
+  if (looping) requestAnimationFrame(tick);
+}
+
+const ease = (t) => 1 - Math.pow(1 - t, 3);
+
+function draw() {
+  const y = smoothY;
+  const here = scenes.filter((s) => y + vh * 0.5 >= s.top).pop();
+  if (here) navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${here.el.id}`));
+  if (reduceMotion) return;
+
+  scenes.forEach((s) => {
+    const pinned = s.hold + s.extra;
+    if (y + vh < s.top || y > s.top + pinned + s.height) return;   // off screen
+
+    // Enter: each item grows from 0 to full size, tipping upright in 3D.
+    const p = clamp((y - (s.top - vh * 0.45)) / (vh * 0.45 + s.hold * 0.8));
+    const stageTop = y < s.top ? s.top - y : Math.min(0, s.top + pinned - y);
+    s.items.forEach((it, i) => {
+      const t = it.low ? clamp((vh - (stageTop + it.y)) / (vh * 0.3)) : clamp((p - it.delay) / 0.5);
+      if (t === it.t) return;
+      it.t = t;
+      const e = ease(t);
+      it.el.style.transform = t === 1 ? "" :
+        `perspective(1000px) rotateX(${(1 - e) * 55}deg) rotateY(${(1 - e) * (i % 2 ? 25 : -25)}deg) scale(${e})`;
+      it.el.style.opacity = t === 1 ? "" : clamp(t * 2);
     });
 
-    const about = $("#about").getBoundingClientRect();
-    const words = document.querySelectorAll("#about .w");
-    // Starts when the text enters the lower screen, finishes before it reaches the middle.
-    const done = (vh * 0.9 - about.top) / (about.height + vh * 0.2);
-    words.forEach((w, i) => w.classList.toggle("lit", i / words.length < done));
-    ticking = false;
+    // Travel: photos turn past like a 3D carousel.
+    if (s.flow) {
+      const at = clamp((y - s.top - s.hold) / (s.extra || 1)) * (s.flow.length - 1);
+      s.flow.forEach((f, i) => {
+        const o = i - at;
+        const near = clamp(o, -1.6, 1.6);
+        f.style.transform = `translateX(${near * 62}%) translateZ(${-Math.abs(near) * 260}px) rotateY(${near * -42}deg)`;
+        f.style.opacity = clamp(1.9 - Math.abs(o));
+        f.style.zIndex = 10 - Math.round(Math.abs(o) * 2);
+        f.classList.toggle("front", Math.abs(o) < 0.5);
+      });
+    }
+
+    // Leave: the whole section tips back and fades.
+    if (s.el.id !== "contact") {
+      const q = clamp((vh - (stageTop + s.height)) / vh);
+      s.inner.style.transform = q ? `perspective(1100px) rotateX(${q * 38}deg) scale(${1 - q * 0.35})` : "";
+      s.inner.style.opacity = q ? clamp(1 - q * 1.3) : "";
+    }
   });
 }
-window.addEventListener("scroll", onScroll, { passive: true });
-window.addEventListener("resize", onScroll);
 
-// Hover effects. Skipped on touch screens and when the visitor prefers less motion.
+// Menu links land where the section has finished zooming in.
+function goTo(hash, behavior = reduceMotion ? "instant" : "smooth") {
+  const s = scenes.find((x) => `#${x.el.id}` === hash);
+  if (!s) return false;
+  scrollTo({ top: s.top + s.hold, behavior });
+  return true;
+}
+document.addEventListener("click", (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (a && goTo(a.getAttribute("href"))) {
+    e.preventDefault();
+    history.replaceState(null, "", a.getAttribute("href"));
+  }
+});
+// Keyboard users: tabbing into a section that hasn't zoomed in yet scrolls it into place.
+document.addEventListener("focusin", (e) => {
+  const item = e.target.closest("[data-zoom]");
+  const s = item && scenes.find((x) => x.el.contains(item));
+  const it = s && s.items.find((x) => x.el === item);
+  if (it && it.t !== 1 && !it.low && !reduceMotion) goTo(`#${s.el.id}`, "instant");
+});
+
+/* ---------- 3D EXTRAS ---------- */
+// Skills turn slowly on a sphere; hovering pauses it.
+function spinSphere() {
+  const box = $("#skills");
+  const tags = [...box.children];
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  const pts = tags.map((_, i) => {
+    const v = 1 - ((i + 0.5) / tags.length) * 2;
+    const r = Math.sqrt(1 - v * v);
+    return [Math.cos(golden * i) * r, v, Math.sin(golden * i) * r];
+  });
+  let angle = 0, paused = false, onScreen = false, last = 0;
+  box.addEventListener("pointerenter", () => { paused = true; });
+  box.addEventListener("pointerleave", () => { paused = false; });
+  const frame = (now) => {
+    if (!onScreen) return;
+    if (!paused) angle += Math.min(50, now - last) * 0.00035;
+    last = now;
+    const R = box.clientWidth * 0.36;
+    tags.forEach((t, i) => {
+      const [x, v, z] = pts[i];
+      const X = x * Math.cos(angle) + z * Math.sin(angle);
+      const Z = z * Math.cos(angle) - x * Math.sin(angle);
+      const depth = (Z + 1) / 2;
+      t.style.transform = `translate(-50%, -50%) translate(${X * R}px, ${v * R * 1.1}px) scale(${0.7 + depth * 0.45})`;
+      t.style.opacity = 0.4 + depth * 0.6;
+      t.style.zIndex = Math.round(depth * 10);
+    });
+    requestAnimationFrame(frame);
+  };
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && !onScreen) { onScreen = true; last = performance.now(); requestAnimationFrame(frame); }
+    else if (!e.isIntersecting) onScreen = false;
+  }).observe(box);
+}
+
+// Background points that fly toward you as you scroll.
+function starfield() {
+  const cv = $("#stars"), g = cv.getContext("2d");
+  let W, H, drawn = null;
+  const stars = Array.from({ length: 150 }, () => [Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random()]);
+  const paint = () => {
+    g.clearRect(0, 0, W, H);
+    stars.forEach(([x, y, z], i) => {
+      const d = (((z - smoothY / 5000) % 1) + 1) % 1;   // 1 = far away, 0 = at the screen
+      const k = 0.5 / (d + 0.08);
+      g.globalAlpha = (1 - d) * 0.5 * clamp(d * 8);
+      g.fillStyle = i % 3 ? "#3ddc97" : "#4cc3ff";
+      g.beginPath();
+      g.arc(W / 2 + x * W * k * 0.6, H / 2 + y * H * k * 0.6, Math.min(2.4, k * 0.55), 0, 7);
+      g.fill();
+    });
+  };
+  const size = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; paint(); };
+  size();
+  addEventListener("resize", size);
+  addEventListener("scroll", () => {
+    if (drawn) return;
+    drawn = requestAnimationFrame(function again() {
+      paint();
+      drawn = looping ? requestAnimationFrame(again) : null;
+    });
+  }, { passive: true });
+}
+
+/* ---------- HOVER (mouse and trackpad only) ---------- */
 function addHoverEffects() {
   if (reduceMotion || !canHover) return;
-
-  // Cursor position inside an element, from -0.5 to 0.5 on each axis.
-  const at = (el, e) => {
+  const at = (el, e) => {   // cursor position inside an element, -0.5 to 0.5
     const r = el.getBoundingClientRect();
     return { x: (e.clientX - r.left) / r.width - 0.5, y: (e.clientY - r.top) / r.height - 0.5 };
   };
-
-  // Photos tilt toward the cursor.
-  document.querySelectorAll(".pic:not(.pic-banner)").forEach((fig) => {
-    fig.addEventListener("pointermove", (e) => {
-      const { x, y } = at(fig, e);
-      fig.style.setProperty("--ry", `${x * 12}deg`);
-      fig.style.setProperty("--rx", `${y * -12}deg`);
+  $$(".pic, .card3d").forEach((el) => {   // tilt toward the cursor, with a light that follows it
+    el.addEventListener("pointermove", (e) => {
+      const { x, y } = at(el, e);
+      el.style.setProperty("--ry", `${x * 14}deg`);
+      el.style.setProperty("--rx", `${y * -14}deg`);
+      el.style.setProperty("--mx", `${(x + 0.5) * 100}%`);
+      el.style.setProperty("--my", `${(y + 0.5) * 100}%`);
     });
-    fig.addEventListener("pointerleave", () => {
-      fig.style.removeProperty("--ry");
-      fig.style.removeProperty("--rx");
-    });
-  });
-
-  // A soft light follows the cursor across project cards.
-  document.querySelectorAll(".project").forEach((card) => {
-    card.addEventListener("pointermove", (e) => {
-      const { x, y } = at(card, e);
-      card.style.setProperty("--mx", `${(x + 0.5) * 100}%`);
-      card.style.setProperty("--my", `${(y + 0.5) * 100}%`);
+    el.addEventListener("pointerleave", () => {
+      el.style.removeProperty("--ry");
+      el.style.removeProperty("--rx");
     });
   });
-
-  // Buttons lean toward the cursor.
-  document.querySelectorAll(".btn").forEach((btn) => {
+  $$(".btn").forEach((btn) => {   // buttons lean toward the cursor
     btn.addEventListener("pointermove", (e) => {
       const { x, y } = at(btn, e);
       btn.style.translate = `${x * 12}px ${y * 10}px`;
@@ -173,17 +324,8 @@ function addHoverEffects() {
   });
 }
 
-const navLinks = document.querySelectorAll(".nav-links a");
-const sectionObserver = new IntersectionObserver((entries) => {
-  entries.forEach((e) => {
-    if (e.isIntersecting) {
-      navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${e.target.id}`));
-    }
-  });
-}, { rootMargin: "-45% 0px -50% 0px" });
-document.querySelectorAll("main section").forEach((s) => sectionObserver.observe(s));
-
-// Mobile menu
+/* ---------- MOBILE MENU ---------- */
+const navLinks = $$(".nav-links a");
 const toggle = $(".nav-toggle");
 const menu = $(".nav-links");
 toggle.addEventListener("click", () => {
@@ -195,7 +337,8 @@ navLinks.forEach((a) => a.addEventListener("click", () => {
   toggle.setAttribute("aria-expanded", "false");
 }));
 
-// Contact form: validates, then opens the visitor's email app with the message filled in.
+/* ---------- CONTACT FORM ---------- */
+// Validates, then opens the visitor's email app with the message filled in.
 // (A static site can't send email by itself. To receive messages without the visitor's
 //  email app, swap this for a form service like Formspree — see README.)
 $("#contact-form").addEventListener("submit", (e) => {

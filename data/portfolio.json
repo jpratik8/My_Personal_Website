@@ -1,50 +1,57 @@
 {
   "name": "Pratik Joshi",
   "nickname": "Purush",
-  "role": "Computer Science & Engineering Student · Security Researcher",
+  "role": "Computer Science & Engineering Student",
   "location": "Toledo, Ohio",
-  "tagline": "I build secure, practical software and dig into how web applications break, so I can help make them safer for their users.",
+  "tagline": "I build secure, practical software and dig into how web applications break, so I can help make them safer for their users. Alongside my classes, I keep hospital and campus technology running and research smarter ways to find security flaws.",
   "about": [
-    "I'm a Computer Science and Engineering student at the University of Toledo, graduating in December 2027.",
-    "My research focuses on using machine learning and large language models to detect vulnerabilities in web applications. Alongside that, I work as a Student IT Assistant, keeping campus systems and people running smoothly.",
-    "I also serve as Vice President and Event Manager of the Nepali Student Organization."
+    "I'm a Computer Science and Engineering student at the University of Toledo, graduating in December 2027. I combine hands-on IT support with backend development and cybersecurity research, so I see technology from three sides: the people who use it, the code behind it, and the ways it can be attacked.",
+    "My research looks at how well machine learning and large language models can find vulnerabilities in web applications. I compare both approaches on the same API datasets to see what each one catches, what it misses, and how automated security testing can scale.",
+    "My IT experience started in Kathmandu, Nepal, where I looked after a school computer lab with more than 40 workstations. Today I work as an IT Assistant at the University of Toledo, solving hardware, software and network problems for nurses, hospital staff and clinics that can't afford downtime.",
+    "I also serve as Vice President and Event Manager of the Nepali Student Organization, where I help bring people together through cultural events and student orientations. I'm currently looking for a co-op in software engineering, IT or cybersecurity."
   ],
   "interests": [
     {
       "name": "Web Application Security",
-      "text": "Finding the gaps attackers use, and closing them.",
+      "text": "Finding the gaps attackers use, and closing them. I study how common flaws like injection work so they can be caught before anyone exploits them.",
       "art": "shield"
     },
     {
       "name": "Machine Learning & LLMs",
-      "text": "Teaching software to learn patterns from data.",
+      "text": "Teaching software to learn patterns from data. I'm especially interested in how well these models can spot security flaws on their own.",
       "art": "network"
     },
     {
       "name": "Intrusion Detection",
-      "text": "Spotting suspicious activity on a network.",
+      "text": "Spotting suspicious activity on a network. Tools like Snort and Nmap help separate normal traffic from the start of an attack.",
       "art": "radar"
     },
     {
       "name": "Full-Stack Development",
-      "text": "Building the page, the server and the database behind it.",
+      "text": "Building the page, the server and the database behind it. I like seeing one idea work all the way from the screen to the data.",
       "art": "layers"
     },
     {
       "name": "IT Infrastructure",
-      "text": "Keeping servers, networks and devices running.",
+      "text": "Keeping servers, networks and devices running. When it's done well, nobody notices, and everyone gets their work done.",
       "art": "servers"
     }
   ],
   "skills": [
     "Python",
+    "Java",
     "JavaScript",
     "HTML & CSS",
-    "Java",
-    "SQL",
+    "PostgreSQL",
+    "REST APIs",
     "Machine Learning",
     "Git & GitHub",
     "Linux",
+    "Active Directory",
+    "VMware",
+    "Nmap",
+    "Snort",
+    "MATLAB",
     "Networking",
     "Technical Support"
   ],
@@ -54,32 +61,47 @@
   ],
   "experience": [
     {
+      "title": "Information Technology Assistant",
+      "org": "University of Toledo · Toledo, Ohio",
+      "period": "Aug 2026 – Present",
+      "points": [
+        "Resolve 20+ hardware and software issues a week with an 85% first-call resolution rate, giving Tier 1 support by phone and chat.",
+        "Diagnose and repair systems in hospitals and outpatient clinics, contributing to a 70% cut in average resolution time.",
+        "Helped reduce downtime by 10 hours by troubleshooting hardware and software faults on site.",
+        "Support nurses and hospital staff with network, hardware and software problems, contributing to a 60% rise in user satisfaction.",
+        "Keep clear ticket notes so every issue can be tracked, followed up and closed properly."
+      ]
+    },
+    {
       "title": "Undergraduate Research Intern",
       "org": "University of Toledo · Advisor: Dr. Weiqing Sun",
       "period": "Summer 2026",
       "points": [
-        "Researched ML- and LLM-based approaches to detecting vulnerabilities in web applications.",
-        "Studied intrusion detection systems, software-defined networking, DDoS detection and deep learning methods.",
-        "Evaluated API security risks as part of the research project."
+        "Benchmarked machine learning models and LLMs for automated web vulnerability detection on standardized API datasets.",
+        "Compared both approaches on the same data to see how effectively each one finds vulnerabilities.",
+        "Studied intrusion detection systems, software-defined networking, DDoS detection and deep learning methods."
       ]
     },
     {
-      "title": "Student IT Assistant",
-      "org": "University of Toledo",
-      "period": "Fall 2026 – Present",
+      "title": "Computer Lab & IT Technician",
+      "org": "Uniglobe Higher Secondary School · Kathmandu, Nepal",
+      "period": "May 2022 – Dec 2022",
       "points": [
-        "Provide technical support to students, faculty and staff.",
-        "Troubleshoot hardware, software and account issues.",
-        "Help maintain campus IT systems and documentation."
+        "Maintained zero lab downtime across 40+ workstations, printers and peripherals.",
+        "Handled Tier 2 troubleshooting of LAN connectivity, IP configuration and security patch issues.",
+        "Created and deployed OS images so every machine in the lab had the same setup.",
+        "Configured academic software packages and managed user profiles.",
+        "Gave hands-on technical help to 200+ students and faculty."
       ]
     },
     {
-      "title": "IT Support",
-      "org": "EDIT: Company name",
-      "period": "EDIT: Dates",
+      "title": "Junior IT Intern",
+      "org": "Tech Axis · Kathmandu, Nepal",
+      "period": "Mar 2022 – May 2022",
       "points": [
-        "Resolved user hardware and software issues.",
-        "Set up and maintained devices and accounts."
+        "Debugged frontend HTML and CSS and validated scripts alongside senior developers.",
+        "Used GitHub to track, share and review code changes with the development team.",
+        "Learned Java backend basics and took part in sprint code reviews."
       ]
     }
   ],
@@ -87,10 +109,71 @@
     {
       "title": "Vice President & Event Manager",
       "org": "Nepali Student Organization, University of Toledo",
-      "period": "2026 – Present"
+      "period": "2026 – Present",
+      "points": [
+        "Supervise the organizing team, assign responsibilities and keep everyone on schedule.",
+        "Coordinate campus-wide cultural events and student orientations for 200–300 attendees.",
+        "Lead event planning from start to finish, including venues, logistics, volunteers and promotion.",
+        "Support the president in running meetings, setting goals and making decisions.",
+        "Welcome new students and help them feel at home on campus."
+      ]
+    },
+    {
+      "title": "Community Volunteer & Tutor",
+      "org": "Leo Club & Children For Children",
+      "period": "Jan 2021 – Dec 2022",
+      "points": [
+        "Organized community outreach campaigns.",
+        "Tutored 20 underprivileged students in mathematics and computer science."
+      ]
     }
   ],
   "projects": [
+    {
+      "name": "CollabQuest.AI",
+      "description": "A platform that connects students with professors for research. I built the Python and PostgreSQL backend, REST APIs secured with JWT authentication, and the workflows that let students find and apply to professor-led projects.",
+      "tech": [
+        "Python",
+        "PostgreSQL",
+        "REST APIs",
+        "JWT"
+      ],
+      "github": "",
+      "demo": ""
+    },
+    {
+      "name": "API Security Research",
+      "description": "Research into finding API and web application vulnerabilities automatically. I benchmarked machine learning models against LLMs on standardized datasets to see how effectively each one detects real weaknesses.",
+      "tech": [
+        "Python",
+        "Machine Learning",
+        "LLMs"
+      ],
+      "github": "",
+      "demo": ""
+    },
+    {
+      "name": "Click to Compromise & OWASP Analysis",
+      "description": "A network security project tracing how phishing attacks show up in network traffic, how OWASP Top 10 injection flaws are exploited, and which defenses reduce the risk in practice.",
+      "tech": [
+        "Network Security",
+        "Traffic Analysis",
+        "OWASP Top 10"
+      ],
+      "github": "",
+      "demo": ""
+    },
+    {
+      "name": "Task Scheduler & Connect Four",
+      "description": "Two Java projects: a priority-based task scheduler built on custom linked lists and queues, and a modular Connect Four game designed around object-oriented principles.",
+      "tech": [
+        "Java",
+        "Data Structures",
+        "OOP"
+      ],
+      "github": "",
+      "demo": ""
+    },
     {
       "name": "DriveSafe",
       "description": "EDIT: One or two sentences on what DriveSafe does and the problem it solves.",
@@ -103,26 +186,6 @@
     {
       "name": "BudgetBuddy",
       "description": "EDIT: One or two sentences on what BudgetBuddy does and the problem it solves.",
-      "tech": [
-        "EDIT"
-      ],
-      "github": "",
-      "demo": ""
-    },
-    {
-      "name": "API Security Research",
-      "description": "Research into detecting and preventing API and web-application vulnerabilities using machine learning and LLMs.",
-      "tech": [
-        "Python",
-        "Machine Learning",
-        "LLMs"
-      ],
-      "github": "",
-      "demo": ""
-    },
-    {
-      "name": "CollabQuest.AI",
-      "description": "A student–professor collaboration platform built as a software engineering team project. I built the Student Profile module.",
       "tech": [
         "EDIT"
       ],
@@ -146,14 +209,14 @@
       "alt": "Close-up of Pratik Joshi smiling"
     }
   },
-  "resume": "",
+  "resume": "assets/Pratik_Joshi_Resume.pdf",
   "contact": {
     "email": "pratikjoshi.1625@gmail.com",
     "phone": "(408) 663-7500",
     "linkedin": "https://www.linkedin.com/in/pratik-joshi-b838b72a4/",
     "github": "https://github.com/jpratik8"
   },
-  "hobbiesIntro": "Outside of code, I'm into gaming, cooking and fitness.",
+  "hobbiesIntro": "Outside of code, I'm into gaming, cooking and fitness. They're how I switch off, try something new and stay energized for the next challenge.",
   "hobbies": [
     {
       "name": "Gaming",
@@ -189,5 +252,6 @@
       "alt": "Pratik Joshi sitting on a Jeep in front of red cliffs",
       "caption": "Red cliffs"
     }
-  ]
+  ],
+  "travelIntro": "I love being on the road. Here are a few favorite stops, from open desert highways to canyon overlooks."
 }

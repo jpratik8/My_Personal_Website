@@ -7,7 +7,9 @@ All text lives in **`data/portfolio.json`**. Edit it there; there's no need to t
 
 Values that still start with `EDIT` are hidden on the site.
 
-To show resume buttons, add your PDF as **`assets/resume.pdf`** and set `"resume": "assets/resume.pdf"` in the JSON. Until then the site shows a "Request my resume" button.
+The resume is **`assets/Pratik_Joshi_Resume.pdf`**. Replace that file to update it.
+
+Projects without a description stay hidden.
 
 After changing `styles.css` or `script.js`, raise the `?v=` number in `index.html` so visitors get the new version at once.
 
@@ -18,7 +20,7 @@ After changing `styles.css` or `script.js`, raise the `?v=` number in `index.htm
 | `styles.css` | Design and mobile layout |
 | `script.js` | Loads the JSON, navigation, contact form |
 | `data/portfolio.json` | All your content |
-| `assets/resume.pdf` | Downloadable resume |
+| `assets/Pratik_Joshi_Resume.pdf` | Downloadable resume |
 | `CNAME` | Custom domain (joshipratik.com) |
 | `.github/workflows/pages.yml` | Auto-deploys on every push to `main` |
 

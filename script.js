@@ -38,6 +38,11 @@ const ART = {
     <circle class="led a-led l${i}" cx="32" cy="${y + 8}" r="2.800"/><circle class="led blue a-led l${i + 1}" cx="42" cy="${y + 8}" r="2.800"/>`).join("")}`,
 };
 
+// Every visit and refresh starts at Home.
+history.scrollRestoration = "manual";
+if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+scrollTo(0, 0);
+
 let contactEmail = "";
 
 async function loadPortfolio() {
@@ -56,20 +61,22 @@ function render(d) {
   $("#languages").textContent = (d.languages || []).join(" · ");
   $("#about-text").innerHTML = (d.about || []).map((p) => `<p data-zoom>${esc(p)}</p>`).join("");
 
-  $("#experience-list").innerHTML = [...(d.experience || []), ...(d.leadership || [])].map((e) => `
+  const timeline = (list) => (list || []).map((e) => `
     <li data-zoom>
       ${filled(e.period) ? `<span class="period">${esc(e.period)}</span>` : ""}
-      <h3>${esc(e.title)}</h3>
+      <h4>${esc(e.title)}</h4>
       ${filled(e.org) ? `<p class="org">${esc(e.org)}</p>` : ""}
       ${e.points ? `<ul>${e.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
     </li>`).join("");
+  $("#experience-list").innerHTML = timeline(d.experience);
+  $("#leadership-list").innerHTML = timeline(d.leadership);
 
   $("#skills").innerHTML = (d.skills || []).map((s) => `<li>${esc(s)}</li>`).join("");
 
-  $("#project-list").innerHTML = (d.projects || []).map((p) => {
+  $("#project-list").innerHTML = (d.projects || []).filter((p) => filled(p.description)).map((p) => {
     const tech = (p.tech || []).filter(filled);
     return `<div data-zoom><article class="project card3d">
-      <h3>${esc(p.name)}</h3>
+      <h4>${esc(p.name)}</h4>
       ${filled(p.description) ? `<p>${esc(p.description)}</p>` : ""}
       ${tech.length ? `<ul class="chips">${tech.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
       ${p.github || p.demo ? `<div class="project-links">
@@ -88,7 +95,7 @@ function render(d) {
   $("#hobby-list").innerHTML = (d.hobbies || []).map((h) => `
     <div data-zoom><article class="hobby card3d">
       <svg viewBox="0 0 64 64" aria-hidden="true">${ICONS[h.icon] || ""}</svg>
-      <h3>${esc(h.name)}</h3>
+      <h4>${esc(h.name)}</h4>
     </article></div>`).join("");
 
   $("#travel-list").innerHTML = (d.travel || []).map((t) => `
@@ -113,10 +120,7 @@ function render(d) {
   $("#c-linkedin").href = c.linkedin;
   $("#c-github").href = c.github;
 
-  // Set "resume" in the JSON to the PDF's path to switch these to view/download buttons.
-  $("#resume-text").textContent = d.resume
-    ? "Want the full picture? My education, experience and skills on one page."
-    : "Want the full picture? Ask me and I'll send you my resume.";
+  // "resume" in the JSON is the PDF's path. Leave it empty to show a request button instead.
   $("#resume-actions").innerHTML = d.resume
     ? `<a class="btn btn-primary" href="${esc(d.resume)}" target="_blank" rel="noopener">View resume</a>
        <a class="btn btn-ghost" href="${esc(d.resume)}" download>Download PDF</a>`
@@ -170,7 +174,6 @@ function setUpScenes() {
   new ResizeObserver(measure).observe($("main"));
   addEventListener("resize", measure);
   addEventListener("scroll", kick, { passive: true });
-  if (location.hash) requestAnimationFrame(() => goTo(location.hash, "instant"));
 }
 
 // Effects only play on the way down. Scrolling back up switches off every section reached so far:
@@ -265,7 +268,7 @@ function draw() {
 
     // Leave: the whole section tips back and fades.
     if (!s.done && s.el.id !== "contact") {
-      const q = clamp((vh - (stageTop + s.height)) / vh);
+      const q = clamp((vh * 0.85 - (stageTop + s.height)) / (vh * 0.85));
       s.inner.style.transform = q ? `perspective(1100px) rotateX(${q * 38}deg) scale(${1 - q * 0.35})` : "";
       s.inner.style.opacity = q ? clamp(1 - q * 1.3) : "";
     }
@@ -274,18 +277,21 @@ function draw() {
 
 // Menu links land where the section has finished zooming in.
 function goTo(hash, behavior = reduceMotion ? "instant" : "smooth") {
-  const s = scenes.find((x) => `#${x.el.id}` === hash);
+  const el = hash.length > 1 && $(hash);
+  const s = el && scenes.find((x) => x.el.contains(el));
   if (!s) return false;
-  if (!reduceMotion && s.top < scrollY - 24) settle();
-  scrollTo({ top: s.top + s.hold, behavior });
+  let inside = 0;   // how far down its section the target sits (About, Projects)
+  if (el !== s.el) {
+    for (let n = el; n && n !== s.stage; n = n.offsetParent) inside += n.offsetTop;
+    inside -= 70;
+  }
+  if (!reduceMotion && s.top + s.hold + inside < scrollY - 24) settle();
+  scrollTo({ top: s.top + s.hold + inside, behavior });
   return true;
 }
 document.addEventListener("click", (e) => {
   const a = e.target.closest('a[href^="#"]');
-  if (a && goTo(a.getAttribute("href"))) {
-    e.preventDefault();
-    history.replaceState(null, "", a.getAttribute("href"));
-  }
+  if (a && goTo(a.getAttribute("href"))) e.preventDefault();
 });
 // Keyboard users: tabbing into a section that hasn't zoomed in yet scrolls it into place.
 document.addEventListener("focusin", (e) => {

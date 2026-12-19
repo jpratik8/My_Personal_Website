@@ -123,7 +123,7 @@ function render(d) {
     : `<a class="btn btn-primary" href="mailto:${esc(c.email)}?subject=${encodeURIComponent("Resume request")}">Request my resume</a>`;
 
   setUpScenes();
-  if (!reduceMotion) { spinSphere(); starfield(); }
+  if (!reduceMotion) spinSphere();
   addHoverEffects();
 }
 
@@ -140,7 +140,7 @@ function measure() {
   scenes.forEach((s) => {
     const first = s.el.id === "home";
     s.hold = reduceMotion || first || s.done ? 0 : vh * (innerWidth < 900 ? 0.6 : 0.85);   // pinned while zooming in
-    s.extra = s.flow && !reduceMotion && !s.done ? vh * 0.6 * (s.flow.length - 1) : 0;      // pinned while photos turn
+    s.extra = s.flow && !reduceMotion ? vh * 0.6 * (s.flow.length - 1) : 0;      // pinned while photos turn
     s.el.style.setProperty("--hold", `${s.hold + s.extra}px`);
   });
   scenes.forEach((s) => {
@@ -176,18 +176,18 @@ function setUpScenes() {
 // Effects only play on the way down. Scrolling back up switches off every section reached so far:
 // full size, flat, and no pinned distance to scroll through. Sections further down keep theirs,
 // and everything is ready to play again once the visitor is back at the top.
+// The exception is Travel: its photos stay full size but keep turning in both directions.
 function settle() {
   const y = scrollY;
   const reached = scenes.filter((s) => !s.done && s.top < y + vh);
   if (!reached.length) return;
   const anchor = scenes.filter((s) => s.top <= y).pop() || scenes[0];
-  const offset = Math.max(0, y - anchor.top - anchor.hold - anchor.extra);
+  const offset = Math.max(0, y - anchor.top - anchor.hold);
   reached.forEach((s) => {
     s.done = true;
     s.el.classList.add("still");
     s.inner.style.transform = s.inner.style.opacity = "";
     s.items.forEach((it) => { it.t = 1; it.el.style.transform = it.el.style.opacity = ""; });
-    if (s.flow) s.flow.forEach((f) => f.removeAttribute("style"));
   });
   measure();
   // The page just got shorter above, so keep the visitor looking at the same spot.
@@ -234,14 +234,13 @@ function draw() {
   if (reduceMotion) return;
 
   scenes.forEach((s) => {
-    if (s.done) return;
     const pinned = s.hold + s.extra;
     if (y + vh < s.top || y > s.top + pinned + s.height) return;   // off screen
 
     // Enter: each item grows from 0 to full size, tipping upright in 3D.
     const p = clamp((y - (s.top - vh * 0.45)) / (vh * 0.45 + s.hold * 0.8));
     const stageTop = y < s.top ? s.top - y : Math.min(0, s.top + pinned - y);
-    s.items.forEach((it, i) => {
+    if (!s.done) s.items.forEach((it, i) => {
       const t = it.low ? clamp((vh - (stageTop + it.y)) / (vh * 0.3)) : clamp((p - it.delay) / 0.5);
       if (t === it.t) return;
       it.t = t;
@@ -265,7 +264,7 @@ function draw() {
     }
 
     // Leave: the whole section tips back and fades.
-    if (s.el.id !== "contact") {
+    if (!s.done && s.el.id !== "contact") {
       const q = clamp((vh - (stageTop + s.height)) / vh);
       s.inner.style.transform = q ? `perspective(1100px) rotateX(${q * 38}deg) scale(${1 - q * 0.35})` : "";
       s.inner.style.opacity = q ? clamp(1 - q * 1.3) : "";
@@ -332,33 +331,134 @@ function spinSphere() {
   }).observe(box);
 }
 
-// Background points that fly toward you as you scroll.
-function starfield() {
+// Galaxy background: a Milky Way band with nebula clouds, twinkling stars, stars that fly
+// toward you as you scroll down, and a shooting star now and then.
+function galaxy() {
   const cv = $("#stars"), g = cv.getContext("2d");
-  let W, H, drawn = null;
-  const stars = Array.from({ length: 150 }, () => [Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random()]);
-  const paint = () => {
+  const COLORS = ["#ffffff", "#ffffff", "#dbe7ff", "#a9c7ff", "#ffe6c4", "#ffc9a3"];
+  const rnd = (lo, hi) => lo + Math.random() * (hi - lo);
+  const bell = () => (Math.random() + Math.random() + Math.random() + Math.random() - 2) / 2;   // -1 to 1, mostly near 0
+  const pick = () => COLORS[Math.floor(Math.random() * COLORS.length)];
+  const flyers = Array.from({ length: 110 }, () => [rnd(-1, 1), rnd(-1, 1), Math.random(), pick()]);
+  let W = 0, H = 0, D = 1, sky, twinklers = [], shot = null, nextShot = 4000, last = 0;
+
+  // The sky itself never changes, so it is painted once and reused for every frame.
+  function paintSky() {
+    sky = document.createElement("canvas");
+    const h = H * 1.25;
+    sky.width = W * D; sky.height = h * D;
+    const s = sky.getContext("2d");
+    s.scale(D, D);
+    const len = Math.hypot(W, h);
+    const tilt = -Math.atan2(h, W) * 0.8;
+    // Turns a place along (-1 to 1) and across the band into a point on screen.
+    const band = (along, across) => {
+      const x = along * len * 0.55, y = across;
+      return [W / 2 + x * Math.cos(tilt) - y * Math.sin(tilt), h / 2 + x * Math.sin(tilt) + y * Math.cos(tilt)];
+    };
+    const thick = Math.min(W, h) * 0.3;
+    const cloud = (x, y, r, rgb, alpha) => {
+      const c = s.createRadialGradient(x, y, 0, x, y, r);
+      c.addColorStop(0, `rgba(${rgb},${alpha})`);
+      c.addColorStop(0.5, `rgba(${rgb},${alpha * 0.4})`);
+      c.addColorStop(1, `rgba(${rgb},0)`);
+      s.fillStyle = c;
+      s.fillRect(x - r, y - r, r * 2, r * 2);
+    };
+    s.globalCompositeOperation = "lighter";
+    const hues = ["84,96,190", "122,72,176", "52,110,190", "176,84,140", "46,140,150"];
+    for (let i = 0; i < 46; i++) {
+      const [x, y] = band(rnd(-1, 1), bell() * thick * 0.9);
+      cloud(x, y, rnd(0.5, 1.5) * thick, hues[i % hues.length], rnd(0.03, 0.085));
+    }
+    for (let i = 0; i < 12; i++) {   // warm, brighter heart of the band
+      const [x, y] = band(bell() * 0.55, bell() * thick * 0.25);
+      cloud(x, y, rnd(0.3, 0.75) * thick, "255,214,170", 0.05);
+    }
+    s.globalCompositeOperation = "source-over";
+    for (let i = 0; i < 26; i++) {   // dark dust lanes
+      const [x, y] = band(rnd(-0.9, 0.9), bell() * thick * 0.35);
+      cloud(x, y, rnd(0.12, 0.4) * thick, "5,7,13", 0.3);
+    }
+    const dot = (x, y, r, alpha) => {
+      s.globalAlpha = alpha; s.fillStyle = pick();
+      s.beginPath(); s.arc(x, y, r, 0, 7); s.fill();
+    };
+    const area = W * h;
+    for (let i = 0; i < area / 1100; i++) dot(rnd(0, W), rnd(0, h), rnd(0.25, 0.8), rnd(0.2, 0.75));
+    for (let i = 0; i < area / 520; i++) {
+      const [x, y] = band(rnd(-1, 1), bell() * thick);
+      dot(x, y, rnd(0.2, 0.65), rnd(0.15, 0.7));
+    }
+    s.globalAlpha = 1;
+  }
+
+  function size() {
+    if (innerWidth === W && Math.abs(innerHeight - H) < 120) return;   // ignore the phone's address bar sliding
+    W = innerWidth; H = innerHeight; D = Math.min(devicePixelRatio || 1, 2);
+    cv.width = W * D; cv.height = H * D;
+    cv.style.height = `${H}px`;
+    paintSky();
+    twinklers = Array.from({ length: Math.round((W * H) / 9000) }, () => ({
+      x: rnd(0, W), y: rnd(0, H * 1.25), r: rnd(0.7, 1.5), c: pick(), speed: rnd(0.4, 1.6), phase: rnd(0, 6.3), big: Math.random() < 0.1,
+    }));
+    frame(last);
+  }
+
+  function frame(now) {
+    const t = now / 1000;
+    const shift = H * 0.25 * (1 - Math.exp(-starY / 8000));   // the far sky drifts very slowly
+    g.setTransform(D, 0, 0, D, 0, 0);
     g.clearRect(0, 0, W, H);
-    stars.forEach(([x, y, z], i) => {
+    g.drawImage(sky, 0, -shift, W, H * 1.25);
+
+    twinklers.forEach((s) => {
+      const glow = 0.55 + 0.45 * Math.sin(t * s.speed + s.phase);
+      const y = s.y - shift * 1.15;
+      g.globalAlpha = 0.25 + glow * 0.75;
+      g.fillStyle = g.strokeStyle = s.c;
+      g.beginPath(); g.arc(s.x, y, s.r, 0, 7); g.fill();
+      if (s.big) {   // a few bright stars get a soft halo and a cross-shaped sparkle
+        g.globalAlpha = glow * 0.13;
+        g.beginPath(); g.arc(s.x, y, s.r * 4.5, 0, 7); g.fill();
+        g.globalAlpha = glow * 0.5; g.lineWidth = 0.6;
+        const k = s.r * (3 + glow * 4);
+        g.beginPath(); g.moveTo(s.x - k, y); g.lineTo(s.x + k, y); g.moveTo(s.x, y - k); g.lineTo(s.x, y + k); g.stroke();
+      }
+    });
+
+    flyers.forEach(([x, y, z, c]) => {
       const d = (((z - starY / 5000) % 1) + 1) % 1;   // 1 = far away, 0 = at the screen
       const k = 0.5 / (d + 0.08);
-      g.globalAlpha = (1 - d) * 0.5 * clamp(d * 8);
-      g.fillStyle = i % 3 ? "#3ddc97" : "#4cc3ff";
-      g.beginPath();
-      g.arc(W / 2 + x * W * k * 0.6, H / 2 + y * H * k * 0.6, Math.min(2.4, k * 0.55), 0, 7);
-      g.fill();
+      g.globalAlpha = (1 - d) * 0.8 * clamp(d * 8);
+      g.fillStyle = c;
+      g.beginPath(); g.arc(W / 2 + x * W * k * 0.6, H / 2 + y * H * k * 0.6, Math.min(2.2, k * 0.5), 0, 7); g.fill();
     });
-  };
-  const size = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; paint(); };
+
+    if (shot) {
+      const p = (now - shot.at) / 900;
+      if (p >= 1) { shot = null; nextShot = now + rnd(6000, 13000); }
+      else {
+        const x = shot.x + shot.dx * p, y = shot.y + shot.dy * p;
+        const trail = g.createLinearGradient(x, y, x - shot.dx * 0.28, y - shot.dy * 0.28);
+        trail.addColorStop(0, "#fff"); trail.addColorStop(1, "rgba(169,199,255,0)");
+        g.globalAlpha = Math.sin(p * Math.PI) * 0.9; g.strokeStyle = trail; g.lineWidth = 1.6;
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x - shot.dx * 0.28, y - shot.dy * 0.28); g.stroke();
+      }
+    } else if (!reduceMotion && now > nextShot) {
+      const way = Math.random() < 0.5 ? 1 : -1;
+      shot = { at: now, x: rnd(0.2, 0.8) * W, y: rnd(0.05, 0.4) * H, dx: way * rnd(260, 460), dy: rnd(110, 220) };
+    }
+    g.globalAlpha = 1;
+  }
+
   size();
   addEventListener("resize", size);
-  addEventListener("scroll", () => {
-    if (drawn) return;
-    drawn = requestAnimationFrame(function again() {
-      paint();
-      drawn = looping ? requestAnimationFrame(again) : null;
-    });
-  }, { passive: true });
+  if (reduceMotion) return;   // a still sky
+  requestAnimationFrame(function loop(now) {   // about 30 frames a second when still, full speed while scrolling
+    if (looping || now - last > 32) { last = now; frame(now); }
+    requestAnimationFrame(loop);
+  });
 }
 
 /* ---------- HOVER (mouse and trackpad only) ---------- */
@@ -437,4 +537,5 @@ $("#contact-form").addEventListener("submit", (e) => {
 });
 
 $("#year").textContent = new Date().getFullYear();
+galaxy();
 loadPortfolio();

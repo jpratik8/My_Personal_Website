@@ -85,19 +85,20 @@
   ],
 
   "photos": {
-    "hero":       { "src": "assets/photos/photo1.jpg", "alt": "Portrait of Pratik Joshi" },
-    "about":      { "src": "assets/photos/photo2.jpg", "alt": "Pratik Joshi" },
-    "experience": { "src": "assets/photos/photo3.jpg", "alt": "Pratik Joshi" },
-    "resume":     { "src": "assets/photos/photo4.jpg", "alt": "Pratik Joshi" },
-    "contact":    { "src": "assets/photos/photo5.jpg", "alt": "Pratik Joshi" }
+    "hero":       { "src": "assets/photos/photo1.jpg", "alt": "Pratik Joshi smiling in a dark blazer, with autumn trees behind him", "focus": "50% 20%" },
+    "about":      { "src": "assets/photos/photo2.jpg", "alt": "Pratik Joshi standing at a canyon overlook", "focus": "50% 38%" },
+    "experience": { "src": "assets/photos/photo3.jpg", "alt": "Pratik Joshi in a mountain-pattern sweater under an arch of white lights", "focus": "50% 40%" },
+    "resume":     { "src": "assets/photos/photo4.jpg", "alt": "Pratik Joshi in front of a sandstone arch" },
+    "contact":    { "src": "assets/photos/photo5.jpg", "alt": "Close-up of Pratik Joshi smiling" },
+    "banner":     { "src": "assets/photos/photo6.jpg", "alt": "Pratik Joshi with his arms wide open on an empty desert highway at sunset", "focus": "50% 60%" }
   },
 
   "resume": "assets/resume.pdf",
 
   "contact": {
-    "email": "EDIT@gmail.com",
-    "phone": "EDIT",
-    "linkedin": "https://www.linkedin.com/in/EDIT",
+    "email": "pratikjoshi.1625@gmail.com",
+    "phone": "(408) 663-7500",
+    "linkedin": "https://www.linkedin.com/in/pratik-joshi-b838b72a4/",
     "github": "https://github.com/jpratik8"
   }
 }

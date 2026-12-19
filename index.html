@@ -29,7 +29,9 @@
       <div class="container hero-grid">
         <div>
           <p class="eyebrow mono">Hi, I'm</p>
-          <h1 data-field="name">Pratik Joshi</h1>
+          <h1><span data-field="name">Pratik Joshi</span>
+            <svg class="name-stroke" viewBox="0 0 400 18" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 12 C 90 3, 190 4, 262 9 S 366 13, 396 5"/></svg>
+          </h1>
           <p class="role" data-field="role"></p>
           <p class="tagline" data-field="tagline"></p>
           <div class="hero-actions">
@@ -55,10 +57,13 @@
           <div id="about"></div>
           <h3 class="mini-title">Interests</h3>
           <ul class="chips" id="interests"></ul>
-          <h3 class="mini-title">Skills</h3>
-          <ul class="chips" id="skills"></ul>
         </div>
       </div>
+    </section>
+
+    <!-- SKILLS · sliding strip, pauses on hover -->
+    <section id="skills-strip" class="marquee" aria-label="Skills">
+      <div class="marquee-track" id="skills"></div>
     </section>
 
     <!-- EXPERIENCE · photo 3 on the right, stays in view while scrolling -->
@@ -83,6 +88,9 @@
         <div class="project-grid" id="project-list"></div>
       </div>
     </section>
+
+    <!-- WIDE PHOTO · photo 6, full width -->
+    <div class="banner"><figure class="pic pic-banner" data-photo="banner"></figure></div>
 
     <!-- RESUME · photo 4 on the left -->
     <section id="resume">
@@ -109,7 +117,7 @@
           <ul class="contact-links">
             <li><span class="mono">Email</span><a id="c-email"></a></li>
             <li><span class="mono">Phone</span><a id="c-phone"></a></li>
-            <li><span class="mono">LinkedIn</span><a id="c-linkedin" target="_blank" rel="noopener">LinkedIn profile</a></li>
+            <li><span class="mono">LinkedIn</span><a id="c-linkedin" target="_blank" rel="noopener">Pratik Joshi on LinkedIn</a></li>
             <li><span class="mono">GitHub</span><a id="c-github" target="_blank" rel="noopener">github.com/jpratik8</a></li>
           </ul>
         </div>

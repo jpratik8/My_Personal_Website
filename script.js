@@ -27,9 +27,12 @@ function render(d) {
   });
 
   $("#languages").textContent = (d.languages || []).join(" · ");
-  $("#about").innerHTML = (d.about || []).map((p) => `<p>${esc(p)}</p>`).join("");
+  $("#about").innerHTML = (d.about || []).map((p) =>
+    `<p>${esc(p).split(" ").map((w) => `<span class="w">${w}</span>`).join(" ")}</p>`).join("");
   $("#interests").innerHTML = chips(d.interests);
-  $("#skills").innerHTML = chips(d.skills);
+  // The list is repeated so the strip can loop without a gap; screen readers only get the first.
+  $("#skills").innerHTML = [0, 1, 2, 3].map((n) =>
+    `<ul${n ? ' aria-hidden="true"' : ""}>${chips(d.skills)}</ul>`).join("");
 
   $("#experience-list").innerHTML = (d.experience || []).map((e) => `
     <li class="reveal">
@@ -65,6 +68,7 @@ function render(d) {
     const img = new Image();
     img.alt = p.alt || "";
     img.loading = fig.dataset.photo === "hero" ? "eager" : "lazy";
+    if (p.focus) img.style.objectPosition = p.focus;
     img.onerror = () => { fig.classList.add("empty"); img.remove(); };
     img.src = p.src;
     fig.prepend(img);
@@ -83,6 +87,8 @@ function render(d) {
   $("#c-github").href = c.github;
 
   observeReveals();
+  addHoverEffects();
+  onScroll();
 }
 
 // Highlight the nav link for the section on screen, and fade items in on scroll.
@@ -95,25 +101,76 @@ function observeReveals() {
   document.querySelectorAll(".reveal, .pic").forEach((el) => io.observe(el));
 }
 
-// Gentle parallax: each photo drifts slightly slower than the page as you scroll.
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-if (!reduceMotion) {
-  let ticking = false;
-  const drift = () => {
+const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+// Scroll effects: photos drift slightly, and the About text lights up word by word.
+let ticking = false;
+function onScroll() {
+  if (reduceMotion || ticking) return;
+  ticking = true;
+  requestAnimationFrame(() => {
     const vh = window.innerHeight;
-    document.querySelectorAll(".pic.visible").forEach((fig) => {
-      const img = fig.querySelector("img");
-      if (!img) return;
-      const r = fig.getBoundingClientRect();
+    document.querySelectorAll(".pic.visible img").forEach((img) => {
+      const r = img.parentElement.getBoundingClientRect();
       if (r.bottom < 0 || r.top > vh) return;
       const progress = (r.top + r.height / 2 - vh / 2) / vh; // -1 … 1
-      img.style.transform = `translateY(${progress * -30}px) scale(1.12)`;
+      // Never drift further than the photo's 12% zoom hides (6% on each side).
+      const limit = r.height * 0.05;
+      img.style.translate = `0 ${Math.max(-limit, Math.min(limit, progress * -30))}px`;
     });
+
+    const about = $("#about").getBoundingClientRect();
+    const words = document.querySelectorAll("#about .w");
+    // Starts when the text enters the lower screen, finishes before it reaches the middle.
+    const done = (vh * 0.9 - about.top) / (about.height + vh * 0.2);
+    words.forEach((w, i) => w.classList.toggle("lit", i / words.length < done));
     ticking = false;
+  });
+}
+window.addEventListener("scroll", onScroll, { passive: true });
+window.addEventListener("resize", onScroll);
+
+// Hover effects. Skipped on touch screens and when the visitor prefers less motion.
+function addHoverEffects() {
+  if (reduceMotion || !canHover) return;
+
+  // Cursor position inside an element, from -0.5 to 0.5 on each axis.
+  const at = (el, e) => {
+    const r = el.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / r.width - 0.5, y: (e.clientY - r.top) / r.height - 0.5 };
   };
-  window.addEventListener("scroll", () => {
-    if (!ticking) { requestAnimationFrame(drift); ticking = true; }
-  }, { passive: true });
+
+  // Photos tilt toward the cursor.
+  document.querySelectorAll(".pic:not(.pic-banner)").forEach((fig) => {
+    fig.addEventListener("pointermove", (e) => {
+      const { x, y } = at(fig, e);
+      fig.style.setProperty("--ry", `${x * 12}deg`);
+      fig.style.setProperty("--rx", `${y * -12}deg`);
+    });
+    fig.addEventListener("pointerleave", () => {
+      fig.style.removeProperty("--ry");
+      fig.style.removeProperty("--rx");
+    });
+  });
+
+  // A soft light follows the cursor across project cards.
+  document.querySelectorAll(".project").forEach((card) => {
+    card.addEventListener("pointermove", (e) => {
+      const { x, y } = at(card, e);
+      card.style.setProperty("--mx", `${(x + 0.5) * 100}%`);
+      card.style.setProperty("--my", `${(y + 0.5) * 100}%`);
+    });
+  });
+
+  // Buttons lean toward the cursor.
+  document.querySelectorAll(".btn").forEach((btn) => {
+    btn.addEventListener("pointermove", (e) => {
+      const { x, y } = at(btn, e);
+      btn.style.translate = `${x * 12}px ${y * 10}px`;
+    });
+    btn.addEventListener("pointerleave", () => { btn.style.translate = ""; });
+  });
 }
 
 const navLinks = document.querySelectorAll(".nav-links a");

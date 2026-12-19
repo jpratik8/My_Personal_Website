@@ -110,13 +110,15 @@ let scenes = [];
 let vh = innerHeight;
 let smoothY = scrollY;
 let looping = false;
+let peak = scrollY;   // furthest point of the current downward scroll
+let starY = 0;        // distance scrolled down only; moves the background dots
 
 function measure() {
   vh = innerHeight;
   scenes.forEach((s) => {
     const first = s.el.id === "home";
-    s.hold = reduceMotion || first ? 0 : vh * (innerWidth < 900 ? 0.6 : 0.85);   // pinned while zooming in
-    s.extra = s.flow && !reduceMotion ? vh * 0.6 * (s.flow.length - 1) : 0;      // pinned while photos turn
+    s.hold = reduceMotion || first || s.done ? 0 : vh * (innerWidth < 900 ? 0.6 : 0.85);   // pinned while zooming in
+    s.extra = s.flow && !reduceMotion && !s.done ? vh * 0.6 * (s.flow.length - 1) : 0;      // pinned while photos turn
     s.el.style.setProperty("--hold", `${s.hold + s.extra}px`);
   });
   scenes.forEach((s) => {
@@ -149,14 +151,54 @@ function setUpScenes() {
   if (location.hash) requestAnimationFrame(() => goTo(location.hash, "instant"));
 }
 
+// Effects only play on the way down. Scrolling back up switches off every section reached so far:
+// full size, flat, and no pinned distance to scroll through. Sections further down keep theirs,
+// and everything is ready to play again once the visitor is back at the top.
+function settle() {
+  const y = scrollY;
+  const reached = scenes.filter((s) => !s.done && s.top < y + vh);
+  if (!reached.length) return;
+  const anchor = scenes.filter((s) => s.top <= y).pop() || scenes[0];
+  const offset = Math.max(0, y - anchor.top - anchor.hold - anchor.extra);
+  reached.forEach((s) => {
+    s.done = true;
+    s.el.classList.add("still");
+    s.inner.style.transform = s.inner.style.opacity = "";
+    s.items.forEach((it) => { it.t = 1; it.el.style.transform = it.el.style.opacity = ""; });
+    if (s.flow) s.flow.forEach((f) => f.removeAttribute("style"));
+  });
+  measure();
+  // The page just got shorter above, so keep the visitor looking at the same spot.
+  scrollTo({ top: anchor.top + offset, behavior: "instant" });
+  smoothY = peak = scrollY;
+  draw();
+}
+
+function rearm() {
+  if (!scenes.some((s) => s.done)) return;
+  scenes.forEach((s) => {
+    s.done = false;
+    s.el.classList.remove("still");
+    s.items.forEach((it) => { it.t = undefined; });
+  });
+  measure();
+}
+
 function kick() {
+  if (!reduceMotion) {
+    if (scrollY <= 1) { rearm(); peak = scrollY; }
+    else if (scrollY > peak) peak = scrollY;
+    else if (peak - scrollY > 24) settle();   // ignores tiny wobbles
+  }
   if (!looping) { looping = true; requestAnimationFrame(tick); }
 }
 
 // Follows the real scroll position with a slight glide, so mouse-wheel steps look smooth.
 function tick() {
+  const before = smoothY;
   smoothY += (scrollY - smoothY) * (reduceMotion ? 1 : 0.16);
   if (Math.abs(scrollY - smoothY) < 0.4) { smoothY = scrollY; looping = false; }
+  starY += Math.max(0, smoothY - before);
   draw();
   if (looping) requestAnimationFrame(tick);
 }
@@ -170,6 +212,7 @@ function draw() {
   if (reduceMotion) return;
 
   scenes.forEach((s) => {
+    if (s.done) return;
     const pinned = s.hold + s.extra;
     if (y + vh < s.top || y > s.top + pinned + s.height) return;   // off screen
 
@@ -212,6 +255,7 @@ function draw() {
 function goTo(hash, behavior = reduceMotion ? "instant" : "smooth") {
   const s = scenes.find((x) => `#${x.el.id}` === hash);
   if (!s) return false;
+  if (!reduceMotion && s.top < scrollY - 24) settle();
   scrollTo({ top: s.top + s.hold, behavior });
   return true;
 }
@@ -274,7 +318,7 @@ function starfield() {
   const paint = () => {
     g.clearRect(0, 0, W, H);
     stars.forEach(([x, y, z], i) => {
-      const d = (((z - smoothY / 5000) % 1) + 1) % 1;   // 1 = far away, 0 = at the screen
+      const d = (((z - starY / 5000) % 1) + 1) % 1;   // 1 = far away, 0 = at the screen
       const k = 0.5 / (d + 0.08);
       g.globalAlpha = (1 - d) * 0.5 * clamp(d * 8);
       g.fillStyle = i % 3 ? "#3ddc97" : "#4cc3ff";
